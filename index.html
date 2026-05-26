@@ -110,6 +110,39 @@
       margin-top: 10px;
     }
     .sb-reset:hover { background: rgba(255,61,90,.2); }
+    .sb-clear {
+      background: rgba(160,0,25,.22);
+      border: 1px solid rgba(200,0,40,.5);
+      color: #ff1a40;
+      padding: 9px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .sb-clear:hover { background: rgba(200,0,40,.35); border-color: #ff1a40; }
+    .sb-io {
+      background: var(--card2);
+      border: 1px solid var(--border2);
+      color: var(--muted2);
+      padding: 8px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .sb-io:hover { border-color: var(--teal); color: var(--text); }
 
     /* ── MAIN ────────────────────────────────────── */
     .main-wrap { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
@@ -360,6 +393,10 @@
 
     <div class="sb-spacer"></div>
     <button class="sb-reset" onclick="clearFilters()">⟳ RESET FILTERS</button>
+    <button class="sb-clear" onclick="clearAllData()">⚠ CLEAR ALL DATA</button>
+    <button class="sb-io" onclick="exportBets()">↓ EXPORT BACKUP</button>
+    <button class="sb-io" onclick="document.getElementById('import-file').click()">↑ IMPORT BACKUP</button>
+    <input type="file" id="import-file" accept=".json" style="display:none" onchange="importBets(event)" />
   </aside>
 
   <!-- ── MAIN (STATS + CHARTS) ───────────────── -->
@@ -484,7 +521,7 @@
 
 <script>
 // ── DATA ──────────────────────────────────────────────────
-let bets = [
+const STARTER_BETS = [
   {date:"01-Apr-26",day:1,sport:"Basketball",book:"MSW",       tipster:"Expert NBA VIP",desc:"Green Assists -6.5",   odd:1.70,wager:3000,result:"W",ret:5100, profit:2100, balance:62100},
   {date:"01-Apr-26",day:1,sport:"Basketball",book:"MSW",       tipster:"Expert NBA VIP",desc:"Towns 35+ PRA",        odd:1.85,wager:3000,result:"W",ret:5550, profit:2550, balance:64650},
   {date:"01-Apr-26",day:1,sport:"Basketball",book:"1xBet",     tipster:"Expert NBA VIP",desc:"Hall",                 odd:1.95,wager:3000,result:"W",ret:5850, profit:2850, balance:67500},
@@ -515,8 +552,10 @@ let bets = [
   {date:"08-Apr-26",day:8,sport:"Basketball",book:"MSW",       tipster:"Expert NBA VIP",desc:"Booker",               odd:1.90,wager:3000,result:"L",ret:-3000,profit:-3000,balance:70680},
   {date:"08-Apr-26",day:8,sport:"Basketball",book:"MSW",       tipster:"Expert NBA VIP",desc:"Jokic",                odd:1.89,wager:3000,result:"W",ret:5670, profit:2670, balance:73350},
 ];
+let bets = JSON.parse(localStorage.getItem('coldLockClub_bets') || 'null') || STARTER_BETS;
 
 const INIT = 60000;
+function saveBets() { localStorage.setItem('coldLockClub_bets', JSON.stringify(bets)); }
 const MN = ['','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const MM = {Jan:1,Feb:2,Mar:3,Apr:4,May:5,Jun:6,Jul:7,Aug:8,Sep:9,Oct:10,Nov:11,Dec:12};
 
@@ -746,7 +785,43 @@ function submitBet(e){
   const prev=bets.length?bets[bets.length-1].balance:INIT;
   const d=new Date(dv+'T00:00:00');
   bets.push({date:fmtD(dv),day:d.getDate(),sport:document.getElementById('f-sport').value,book:document.getElementById('f-book').value,tipster:document.getElementById('f-tipster').value,desc:document.getElementById('f-desc').value.trim(),odd,wager:wag,result:res,ret,profit:pnl,balance:prev+pnl});
-  closeModal(); buildSidebar(); refresh();
+  saveBets(); closeModal(); buildSidebar(); refresh();
+}
+
+// ── DATA MANAGEMENT ───────────────────────────────────────
+function clearAllData() {
+  if (!confirm('This will permanently delete ALL your bets. This cannot be undone. Continue?')) return;
+  localStorage.removeItem('coldLockClub_bets');
+  location.reload();
+}
+
+function exportBets() {
+  const d = new Date();
+  const fn = `cold-lock-bets-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`;
+  const blob = new Blob([JSON.stringify(bets, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = fn;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function importBets(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      if (!Array.isArray(data)) { alert('Invalid file: expected a JSON array of bets.'); return; }
+      bets = data;
+      saveBets();
+      buildSidebar();
+      refresh();
+    } catch { alert('Failed to parse JSON file.'); }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
 }
 
 // ── INIT ──────────────────────────────────────────────────
