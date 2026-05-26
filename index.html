@@ -300,6 +300,19 @@
     .btag  { background: var(--card2); border: 1px solid var(--border2); padding: 1px 7px; border-radius: 4px; font-size: 11px; color: var(--purple); }
     .ddot  { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: rgba(59,130,246,.15); border: 1px solid rgba(59,130,246,.3); font-size: 10px; font-weight: 700; color: var(--blue); }
     .empty { padding: 32px; text-align: center; color: var(--muted); }
+    .btn-del {
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 13px;
+      width: 22px; height: 22px;
+      border-radius: 4px;
+      display: inline-flex; align-items: center; justify-content: center;
+      transition: color .12s, background .12s;
+      padding: 0;
+    }
+    .btn-del:hover { color: var(--red); background: rgba(255,61,90,.1); }
 
     /* ── MODAL ───────────────────────────────────── */
     .overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.75); z-index: 200; align-items: center; justify-content: center; padding: 20px; }
@@ -480,7 +493,7 @@
               <thead><tr>
                 <th>#</th><th>Date</th><th>Day</th><th>Book</th>
                 <th>Description</th><th>Odds</th><th>Wager</th>
-                <th>Result</th><th>Profit</th><th>Balance</th>
+                <th>Result</th><th>Profit</th><th>Balance</th><th>Actions</th>
               </tr></thead>
               <tbody id="tbody"></tbody>
             </table>
@@ -638,8 +651,9 @@ function drawTable(fb) {
       <td><span class="rbadge ${b.result}">${b.result}</span></td>
       <td class="${b.profit>=0?'pos':'neg'}" style="font-size:11px">${fmts(b.profit)}</td>
       <td style="font-weight:700;font-size:11px">₱${b.balance.toLocaleString()}</td>
+      <td><button class="btn-del" onclick="deleteBet(${bets.indexOf(b)})" title="Delete bet">✕</button></td>
     </tr>`).join('')
-    : `<tr><td colspan="10" class="empty">No bets match the current filters.</td></tr>`;
+    : `<tr><td colspan="11" class="empty">No bets match the current filters.</td></tr>`;
   document.getElementById('tcount').textContent     = `${rows.length} bet${rows.length!==1?'s':''}`;
   document.getElementById('tfoot-count').textContent = `Showing ${rows.length} of ${bets.length} bets`;
 }
@@ -786,6 +800,18 @@ function submitBet(e){
   const d=new Date(dv+'T00:00:00');
   bets.push({date:fmtD(dv),day:d.getDate(),sport:document.getElementById('f-sport').value,book:document.getElementById('f-book').value,tipster:document.getElementById('f-tipster').value,desc:document.getElementById('f-desc').value.trim(),odd,wager:wag,result:res,ret,profit:pnl,balance:prev+pnl});
   saveBets(); closeModal(); buildSidebar(); refresh();
+}
+
+// ── DELETE BET ────────────────────────────────────────────
+function deleteBet(idx) {
+  const b = bets[idx];
+  if (!confirm(`Delete this bet? (Wager: ₱${b.wager.toLocaleString()}, ${b.date}) This cannot be undone.`)) return;
+  bets.splice(idx, 1);
+  for (let i = idx; i < bets.length; i++) {
+    const prev = i === 0 ? INIT : bets[i-1].balance;
+    bets[i].balance = prev + bets[i].profit;
+  }
+  saveBets(); buildSidebar(); refresh();
 }
 
 // ── DATA MANAGEMENT ───────────────────────────────────────
