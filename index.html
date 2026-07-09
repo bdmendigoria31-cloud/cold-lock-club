@@ -11,343 +11,435 @@
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
-      --bg:      #080e1c;
-      --card:    #0e1528;
-      --card2:   #111d35;
-      --border:  #1c2d4a;
-      --border2: #243556;
-      --text:    #e2ebf8;
-      --muted:   #4a6080;
-      --muted2:  #7a9ab8;
-      --teal:    #00e5b4;
-      --teal2:   #00b890;
-      --red:     #ff3d5a;
-      --red2:    #cc2240;
-      --amber:   #f5a623;
-      --purple:  #8b5cf6;
-      --blue:    #3b82f6;
-      --sidebar: 195px;
+      --bg:      #000000;
+      --card:    #0F1A30;
+      --card2:   #132040;
+      --border:  rgba(255,255,255,0.07);
+      --border2: rgba(255,255,255,0.13);
+      --text:    #E8EFF8;
+      --muted:   #4A6080;
+      --muted2:  #7A8BA3;
+      --teal:    #10D9A0;
+      --teal2:   #0BB584;
+      --red:     #FF4D5E;
+      --red2:    #CC3344;
+      --amber:   #F59E0B;
+      --purple:  #8B5CF6;
+      --blue:    #3B82F6;
+      --sidebar: 200px;
     }
-    html, body { height: 100%; }
-    body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; font-size: 13px; line-height: 1.5; }
+    html, body { height: 100%; color-scheme: dark; }
+    body { background: var(--bg); color: var(--text); font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 14px; line-height: 1.4; }
 
     /* ── APP LAYOUT ──────────────────────────────── */
-    .app { display: flex; height: 100vh; overflow: hidden; min-width: 0; }
+    .app { display: flex; height: 100vh; overflow: hidden; max-width: 1900px; margin: 0 auto; }
 
-    /* ── SIDEBAR ─────────────────────────────────── */
+    /* ── SIDEBAR (always fixed overlay) ─────────── */
     .sidebar {
+      position: fixed; left: 0; top: 0; bottom: 0; z-index: 150;
       width: var(--sidebar);
-      min-width: var(--sidebar);
-      background: #060b17;
+      background: #050D1A;
       border-right: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      padding: 14px 10px;
-      height: 100vh;
+      display: flex; flex-direction: column;
+      padding: 16px 12px;
       overflow-y: auto;
       scrollbar-width: thin;
-      scrollbar-color: var(--border) transparent;
-      flex-shrink: 0;
+      scrollbar-color: rgba(255,255,255,0.06) transparent;
+      transform: translateX(-100%);
+      transition: transform 0.25s ease;
     }
+    .sidebar.sb-open { transform: translateX(0); }
+    .sb-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 149; backdrop-filter: blur(2px); }
+    .sb-backdrop.open { display: block; }
+
     .sb-date-btn {
-      background: var(--card2);
-      border: 1px solid var(--border2);
-      color: var(--muted2);
-      padding: 8px 10px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.5px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      margin-bottom: 18px;
+      background: var(--card2); border: 1px solid var(--border2); color: var(--muted2);
+      padding: 9px 12px; border-radius: 8px; cursor: pointer; font-size: 11px;
+      font-family: 'Inter', sans-serif; font-weight: 600; letter-spacing: 0.5px;
+      display: flex; align-items: center; gap: 6px; margin-bottom: 20px; transition: all 0.15s;
     }
-    .sb-date-btn:hover { border-color: var(--teal); color: var(--text); }
+    .sb-date-btn:hover { border-color: var(--teal); color: var(--text); background: rgba(16,217,160,0.05); }
     .sb-date-btn::before { content: "📅"; font-size: 12px; }
-
-    .sf { margin-bottom: 14px; }
-    .sf-lbl {
-      font-size: 10px;
-      font-weight: 800;
-      color: var(--muted);
-      letter-spacing: 1px;
-      text-transform: uppercase;
-      margin-bottom: 6px;
-      padding-left: 2px;
-    }
-    .sf-list { display: flex; flex-direction: column; gap: 4px; }
-    .sf-item {
-      background: var(--card2);
-      border: 1px solid var(--border);
-      color: var(--muted2);
-      padding: 6px 10px;
-      border-radius: 6px;
-      cursor: pointer;
-      font-size: 12px;
-      font-weight: 600;
-      transition: all 0.12s;
-      text-align: left;
-    }
-    .sf-item:hover { border-color: var(--teal); color: var(--text); }
-    .sf-item.on   { background: rgba(0,229,180,.1);  border-color: var(--teal); color: var(--teal); }
-    .sf-item.on-w { background: rgba(0,229,180,.08); border-color: var(--teal); color: var(--teal); }
-    .sf-item.on-l { background: rgba(255,61,90,.08); border-color: var(--red);  color: var(--red); }
-
+    .sf { margin-bottom: 16px; }
+    .sf-lbl { font-size: 10px; font-weight: 700; color: var(--muted); letter-spacing: 1.2px; text-transform: uppercase; margin-bottom: 6px; padding-left: 2px; }
+    .sf-list { display: flex; flex-direction: column; gap: 3px; }
+    .sf-item { background: transparent; border: 1px solid transparent; color: var(--muted2); padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 12px; font-family: 'Inter', sans-serif; font-weight: 500; transition: all 0.12s; text-align: left; }
+    .sf-item:hover { background: var(--card2); border-color: var(--border2); color: var(--text); }
+    .sf-item.on   { background: rgba(16,217,160,.12); border-color: rgba(16,217,160,.4); color: var(--teal); }
+    .sf-item.on-w { background: rgba(16,217,160,.10); border-color: rgba(16,217,160,.35); color: var(--teal); }
+    .sf-item.on-l { background: rgba(255,77,94,.10); border-color: rgba(255,77,94,.35); color: var(--red); }
     .sb-spacer { flex: 1; }
-    .sb-reset {
-      background: rgba(255,61,90,.12);
-      border: 1px solid rgba(255,61,90,.3);
-      color: var(--red);
-      padding: 9px 10px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.6px;
-      text-transform: uppercase;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      margin-top: 10px;
-    }
-    .sb-reset:hover { background: rgba(255,61,90,.2); }
-    .sb-clear {
-      background: rgba(160,0,25,.22);
-      border: 1px solid rgba(200,0,40,.5);
-      color: #ff1a40;
-      padding: 9px 10px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.6px;
-      text-transform: uppercase;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      margin-top: 6px;
-    }
-    .sb-clear:hover { background: rgba(200,0,40,.35); border-color: #ff1a40; }
-    .sb-io {
-      background: var(--card2);
-      border: 1px solid var(--border2);
-      color: var(--muted2);
-      padding: 8px 10px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.4px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      margin-top: 6px;
-    }
-    .sb-io:hover { border-color: var(--teal); color: var(--text); }
+    .sb-reset { background: rgba(255,77,94,.10); border: 1px solid rgba(255,77,94,.25); color: var(--red); padding: 9px 10px; border-radius: 8px; cursor: pointer; font-size: 11px; font-family: 'Inter', sans-serif; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; display: flex; align-items: center; gap: 6px; margin-top: 10px; transition: all 0.15s; }
+    .sb-reset:hover { background: rgba(255,77,94,.18); border-color: rgba(255,77,94,.5); }
+    .sb-clear { background: rgba(180,0,30,.18); border: 1px solid rgba(200,0,40,.4); color: #FF3355; padding: 9px 10px; border-radius: 8px; cursor: pointer; font-size: 11px; font-family: 'Inter', sans-serif; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; display: flex; align-items: center; gap: 6px; margin-top: 6px; transition: all 0.15s; }
+    .sb-clear:hover { background: rgba(200,0,40,.3); border-color: #FF3355; }
+    .sb-io { background: var(--card2); border: 1px solid var(--border2); color: var(--muted2); padding: 8px 10px; border-radius: 8px; cursor: pointer; font-size: 11px; font-family: 'Inter', sans-serif; font-weight: 600; letter-spacing: 0.4px; display: flex; align-items: center; gap: 6px; margin-top: 6px; transition: all 0.15s; }
+    .sb-io:hover { border-color: var(--teal); color: var(--text); background: rgba(16,217,160,0.04); }
 
     /* ── MAIN ────────────────────────────────────── */
-    .main-wrap { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
+    .main-wrap { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-width: 0; width: 100%; }
 
     /* ── TOP BAR ─────────────────────────────────── */
     .topbar {
-      background: #060b17;
+      background: #050D1A;
       border-bottom: 1px solid var(--border);
-      padding: 14px 24px;
+      padding: 8px 20px;
       display: flex;
       align-items: center;
+      gap: 16px;
       flex-shrink: 0;
     }
-    .topbar-brand h1 { font-size: 22px; font-weight: 900; text-transform: uppercase; letter-spacing: 1px; color: #fff; line-height: 1; }
-    .topbar-brand span { font-size: 10px; font-weight: 700; letter-spacing: 2px; color: var(--teal); text-transform: uppercase; margin-top: 2px; display: block; }
+    .topbar-brand h1 { font-size: 20px; font-weight: 800; text-transform: uppercase; letter-spacing: 2.5px; color: #fff; line-height: 1; font-family: 'Space Grotesk', 'Inter', sans-serif; }
+    .topbar-brand span { font-size: 10px; font-weight: 600; letter-spacing: 2.5px; color: var(--teal); text-transform: uppercase; margin-top: 3px; display: block; opacity: 0.75; }
+    .topbar-center { flex: 1; display: flex; justify-content: center; }
+    .topbar-nav-btn {
+      background: var(--blue);
+      border: none;
+      color: #fff;
+      padding: 10px 36px;
+      border-radius: 8px;
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .topbar-nav-btn:hover { background: #2563EB; }
+    .topbar-actions { display: flex; gap: 8px; }
+    .topbar-btn {
+      display: flex; align-items: center; gap: 7px;
+      padding: 8px 16px; border-radius: 8px;
+      border: 1px solid var(--border2); background: transparent;
+      color: var(--muted2); font-family: 'Inter', sans-serif;
+      font-size: 12px; font-weight: 700; letter-spacing: 0.6px;
+      text-transform: uppercase; cursor: pointer; transition: all 0.15s; white-space: nowrap;
+    }
+    .topbar-btn:hover { border-color: rgba(255,255,255,0.2); color: var(--text); background: rgba(255,255,255,0.04); }
+    .topbar-btn.tb-teal { border-color: var(--teal); color: var(--teal); background: rgba(16,217,160,0.06); }
+    .topbar-btn.tb-teal:hover { background: rgba(16,217,160,0.1); }
+    .topbar-btn.tb-active { border-color: var(--amber); color: var(--amber); background: rgba(245,158,11,0.06); }
+    .topbar-btn.tb-active:hover { background: rgba(245,158,11,0.1); }
+    .topbar-btn-icon { font-size: 14px; line-height: 1; }
 
     /* ── CONTENT ─────────────────────────────────── */
-    .content { flex: 1; overflow-y: auto; padding: 20px 24px; scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+    .content { flex: 1; overflow-y: auto; padding: 12px 16px; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.06) transparent; }
 
-    /* ── STATS ROW ───────────────────────────────── */
-    .stats-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin-bottom: 20px; }
+    /* ── TOP ROW (hero + stat cards combined) ────── */
+    .top-row {
+      display: grid;
+      grid-template-columns: 1.4fr 1.4fr 1fr 1fr 1fr 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    /* ── HERO STAT CARDS (compact) ───────────────── */
+    .hero-card {
+      background: linear-gradient(150deg, #0D1929 0%, #111F3A 100%);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px;
+      padding: 10px 14px 0;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.45), 0 1px 0 rgba(255,255,255,0.04) inset;
+      cursor: default;
+    }
+    .hero-card:hover { transform: translateY(-2px); box-shadow: 0 10px 34px rgba(0,0,0,0.55); }
+    .hero-card::before { content: ""; position: absolute; bottom: 0; left: 0; right: 0; height: 2px; }
+    .hero-card.hc-teal { border-color: rgba(16,217,160,0.18); }
+    .hero-card.hc-teal::before { background: var(--teal); box-shadow: 0 0 16px rgba(16,217,160,0.6); }
+    .hero-card.hc-teal:hover { border-color: rgba(16,217,160,0.35); }
+    .hero-card.hc-red { border-color: rgba(255,77,94,0.18); }
+    .hero-card.hc-red::before { background: var(--red); box-shadow: 0 0 16px rgba(255,77,94,0.6); }
+    .hero-card.hc-red:hover { border-color: rgba(255,77,94,0.35); }
+
+    .hero-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+    .hero-lbl { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.3px; white-space: normal; overflow: hidden; line-height: 1.2; }
+    .hero-trend {
+      font-size: 11px; font-weight: 700;
+      font-family: 'JetBrains Mono', monospace;
+      padding: 2px 8px; border-radius: 20px; letter-spacing: 0;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex-shrink: 1; min-width: 0;
+    }
+    .hero-trend.pos { background: rgba(16,217,160,.15); color: var(--teal); border: 1px solid rgba(16,217,160,.28); }
+    .hero-trend.neg { background: rgba(255,77,94,.15); color: var(--red); border: 1px solid rgba(255,77,94,.28); }
+    .hero-trend.neu { background: rgba(255,255,255,.06); color: var(--muted2); border: 1px solid rgba(255,255,255,.1); }
+    .hero-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 36px;
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -1px;
+      margin-bottom: 3px;
+    }
+    .hero-num.ice { color: #E8EFF8; }
+    .hero-num.pos { color: var(--teal); }
+    .hero-num.neg { color: var(--red); }
+    .hero-ctx { font-size: 11px; color: var(--muted); margin-bottom: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hero-spark { height: 30px; margin: 0 -14px; position: relative; }
+    .hero-spark canvas { display: block; width: 100% !important; height: 40px !important; }
+
+    /* ── SECONDARY STATS ROW ─────────────────────── */
     .stat-card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px 16px;
+      border-radius: 12px;
+      padding: 10px 12px;
       position: relative;
       overflow: hidden;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+      cursor: default;
     }
-    .stat-card::after {
-      content: "";
-      position: absolute;
-      bottom: 0; left: 0; right: 0;
-      height: 2px;
-    }
-    .stat-card.c-teal::after  { background: var(--teal); }
-    .stat-card.c-red::after   { background: var(--red); }
-    .stat-card.c-amber::after { background: var(--amber); }
-    .stat-card.c-purple::after{ background: var(--purple); }
-    .stat-card.c-blue::after  { background: var(--blue); }
-    .stat-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 8px; }
-    .stat-icon { font-size: 16px; line-height: 1; }
-    .stat-badge { font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px; }
-    .stat-badge.pos { background: rgba(0,229,180,.15); color: var(--teal); }
-    .stat-badge.neg { background: rgba(255,61,90,.15); color: var(--red); }
-    .stat-lbl { font-size: 9px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 3px; }
-    .stat-val { font-size: 20px; font-weight: 800; line-height: 1; }
+    .stat-card:hover { transform: translateY(-2px); border-color: var(--border2); box-shadow: 0 6px 24px rgba(0,0,0,0.4); }
+    .stat-card::after { content: ""; position: absolute; bottom: 0; left: 0; right: 0; height: 2px; }
+    .stat-card.c-teal::after  { background: var(--teal); box-shadow: 0 0 8px rgba(16,217,160,0.5); }
+    .stat-card.c-red::after   { background: var(--red); box-shadow: 0 0 8px rgba(255,77,94,0.5); }
+    .stat-card.c-amber::after { background: var(--amber); box-shadow: 0 0 8px rgba(245,158,11,0.4); }
+    .stat-card.c-purple::after{ background: var(--purple); box-shadow: 0 0 8px rgba(139,92,246,0.4); }
+    .stat-card.c-blue::after  { background: var(--blue); box-shadow: 0 0 8px rgba(59,130,246,0.4); }
+    .stat-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 6px; }
+    .stat-icon { font-size: 17px; line-height: 1; }
+    .stat-lbl { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .stat-val { font-size: 36px; font-weight: 800; line-height: 1; font-family: 'JetBrains Mono', monospace; }
     .stat-val.teal   { color: var(--teal); }
     .stat-val.red    { color: var(--red); }
     .stat-val.white  { color: #fff; }
     .stat-val.amber  { color: var(--amber); }
     .stat-val.purple { color: var(--purple); }
     .stat-val.blue   { color: var(--blue); }
-    .stat-desc { font-size: 10px; color: var(--muted); margin-top: 3px; }
+    .stat-desc { font-size: 11px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    /* ── CHART CARDS ─────────────────────────────── */
-    .charts-full  { margin-bottom: 16px; }
-    .charts-half  { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-bottom: 16px; }
-    .charts-third { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 16px; }
-    .chart-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 18px 20px;
-    }
-    .chart-hdr { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; }
-    .chart-hdr-icon { font-size: 14px; }
-    .chart-hdr h3 { font-size: 11px; font-weight: 800; color: var(--muted2); text-transform: uppercase; letter-spacing: 0.8px; }
-    .chart-box { position: relative; }
-    .chart-box.h240 { height: 240px; }
-    .chart-box.h200 { height: 200px; }
-    .chart-box.h180 { height: 180px; }
+    /* ── INSIGHTS ROW ────────────────────────────── */
+    .insights-row { display: grid; grid-template-columns: 1.2fr 1fr; gap: 8px; margin-bottom: 10px; }
 
-    /* ── CHART + BETS ROW ────────────────────────── */
-    .chart-bets-row {
+    /* ── LIGHT VARIANT ───────────────────────────── */
+    .card-alt { background: #0f1923 !important; border-color: rgba(255,255,255,0.06) !important; }
+    .card-alt:hover { border-color: rgba(255,255,255,0.12) !important; }
+    .card-alt .edge-hdr h3, .card-alt .goal-hdr h3 { color: #e8edf2; }
+    .card-alt .edge-type, .card-alt .edge-meta, .card-alt .goal-metric-lbl,
+    .card-alt .goal-pace, .card-alt .goal-days { color: #8a99a8; }
+    .card-alt .edge-name { color: #e8edf2; }
+    .card-alt .goal-metric-val { color: #e8edf2; }
+    .card-alt .goal-bar-track { background: rgba(255,255,255,0.06); }
+    .card-alt .edge-roi.pos { background: rgba(45,212,167,0.15); color: #2dd4a7; border: 1px solid rgba(45,212,167,0.35); }
+    .card-alt .goal-input { background: #1a2633; border-color: rgba(255,255,255,0.12); color: #e8edf2; }
+    .card-alt .goal-input-prefix { color: #8a99a8; }
+
+    /* ── DARK CHART CARDS (Risk Settlement + Profit by Sportsbook) ── */
+    .chart-card-dark { background: #0f1923 !important; border-color: rgba(255,255,255,0.06) !important; }
+    .chart-card-dark:hover { border-color: rgba(255,255,255,0.12) !important; }
+    .chart-card-dark .chart-hdr h3 { color: #e8edf2; }
+    .chart-card-dark .chart-hdr-icon { filter: none; }
+
+    /* ── SHARP EDGE CARD ─────────────────────────── */
+    .edge-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; box-shadow: 0 2px 12px rgba(0,0,0,0.35); transition: border-color 0.18s ease; }
+    .edge-card:hover { border-color: var(--border2); }
+    .edge-hdr { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .edge-hdr h3 { font-size: 12px; font-weight: 700; color: var(--muted2); text-transform: uppercase; letter-spacing: 1.2px; white-space: nowrap; }
+    .edge-items { display: flex; flex-direction: column; gap: 6px; }
+    .edge-item { display: flex; align-items: center; gap: 8px; }
+    .edge-type { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; width: 48px; flex-shrink: 0; white-space: nowrap; }
+    .edge-name { font-size: 13px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .edge-roi  { font-size: 11px; font-weight: 700; font-family: 'JetBrains Mono', monospace; margin-left: auto; padding: 2px 7px; border-radius: 20px; white-space: nowrap; }
+    .edge-roi.pos { background: rgba(4,50,20,0.25); color: #043214; border: 2px solid #043214; }
+    .edge-roi.neg { background: rgba(255,77,94,.12); color: var(--red); border: 1px solid rgba(255,77,94,.25); }
+    .edge-meta { font-size: 11px; color: var(--muted); white-space: nowrap; }
+    .edge-none { font-size: 12px; color: var(--muted); }
+
+    /* ── MONTHLY GOAL CARD ───────────────────────── */
+    .goal-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; box-shadow: 0 2px 12px rgba(0,0,0,0.35); transition: border-color 0.18s ease; }
+    .goal-card:hover { border-color: var(--border2); }
+    .goal-hdr { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    .goal-hdr-left { display: flex; align-items: center; gap: 8px; }
+    .goal-hdr h3 { font-size: 12px; font-weight: 700; color: var(--muted2); text-transform: uppercase; letter-spacing: 1.2px; white-space: nowrap; }
+    .goal-input-wrap { display: flex; align-items: center; gap: 5px; }
+    .goal-input-prefix { font-size: 11px; color: var(--muted); font-family: 'JetBrains Mono', monospace; }
+    .goal-input { background: var(--card2); border: 1px solid var(--border); color: var(--text); padding: 3px 6px; border-radius: 6px; font-size: 11px; font-family: 'JetBrains Mono', monospace; outline: none; width: 80px; transition: border-color 0.15s; color-scheme: dark; }
+    .goal-input:focus { border-color: var(--teal); box-shadow: 0 0 0 2px rgba(16,217,160,0.1); }
+    .goal-metrics { display: flex; gap: 0; margin-bottom: 8px; }
+    .goal-metric { flex: 1; }
+    .goal-metric-lbl { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .goal-metric-val { font-size: 18px; font-weight: 800; font-family: 'JetBrains Mono', monospace; line-height: 1; }
+    .goal-bar-track { background: rgba(255,255,255,0.06); border-radius: 6px; height: 5px; overflow: hidden; margin-bottom: 6px; }
+    .goal-bar-fill { height: 100%; border-radius: 6px; transition: width 0.5s ease; min-width: 0; }
+    .goal-bar-fill.on-track   { background: var(--teal); box-shadow: 0 0 10px rgba(16,217,160,0.4); }
+    .goal-bar-fill.behind     { background: var(--amber); box-shadow: 0 0 10px rgba(245,158,11,0.4); }
+    .goal-bar-fill.way-behind { background: var(--red); box-shadow: 0 0 10px rgba(255,77,94,0.4); }
+    .goal-footer { display: flex; justify-content: space-between; align-items: center; }
+    .goal-pace { font-size: 11px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .goal-days { font-size: 11px; color: var(--muted); font-family: 'JetBrains Mono', monospace; white-space: nowrap; }
+
+    /* ── MAIN GRID ───────────────────────────────── */
+    .main-grid {
       display: grid;
       grid-template-columns: 3fr 2fr;
-      gap: 16px;
-      margin-bottom: 16px;
-      align-items: start;
+      gap: 8px;
+      min-width: 0;
     }
+    .left-col  { display: flex; flex-direction: column; gap: 8px; min-width: 0; align-self: stretch; }
+    .left-col .chart-card:last-child { flex: 1; display: flex; flex-direction: column; }
+    .left-col .chart-card:last-child .chart-box { flex: 1; height: auto !important; }
+    .right-col { display: flex; flex-direction: column; gap: 8px; min-width: 0; overflow: hidden; }
+
+    /* ── CHART CARDS ─────────────────────────────── */
+    .chart-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; transition: border-color 0.18s ease; }
+    .chart-card:hover { border-color: var(--border2); }
+    .chart-hdr { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .chart-hdr-icon { font-size: 12px; }
+    .chart-hdr h3 { font-size: 12px; font-weight: 700; color: #ffffff; text-transform: uppercase; letter-spacing: 1.2px; }
+    .chart-box { position: relative; }
+    .chart-box.h300 { height: 200px; }
+    .chart-box.h200 { height: 140px; }
+    .chart-box.h180 { height: 140px; }
+    .chart-box.h160 { height: 120px; }
 
     /* ── BETS SECTION ────────────────────────────── */
-    .bets-section {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      overflow: hidden;
-    }
-    .bs-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 12px 16px;
-      border-bottom: 1px solid var(--border);
-      gap: 10px;
-    }
-    .bs-title { display: flex; align-items: center; gap: 8px; }
-    .bs-title h2 { font-size: 11px; font-weight: 800; color: var(--muted2); text-transform: uppercase; letter-spacing: 0.8px; }
-    .bs-count { font-size: 10px; color: var(--muted2); background: var(--card2); border: 1px solid var(--border); padding: 2px 8px; border-radius: 4px; font-weight: 600; }
-    .bs-actions { display: flex; align-items: center; gap: 8px; }
-    .btn-add {
-      background: var(--teal);
-      border: none;
-      color: #050a12;
-      padding: 6px 14px;
-      border-radius: 7px;
-      cursor: pointer;
-      font-size: 12px;
-      font-weight: 800;
-      letter-spacing: 0.3px;
-      white-space: nowrap;
-    }
-    .btn-add:hover { background: var(--teal2); }
-    .t-search { background: var(--card2); border: 1px solid var(--border); color: var(--text); padding: 6px 12px; border-radius: 7px; font-size: 12px; outline: none; width: 220px; }
-    .t-search:focus { border-color: var(--teal); }
+    .bets-section { background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; min-width: 0; }
+    .bs-header { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; border-bottom: 1px solid var(--border); gap: 8px; flex-wrap: nowrap; min-width: 0; }
+    .bs-title { display: flex; align-items: center; gap: 6px; flex-shrink: 0; min-width: 0; }
+    .bs-title h2 { font-size: 15px; font-weight: 700; color: #ffffff; text-transform: uppercase; letter-spacing: 1.2px; white-space: nowrap; }
+    .bs-count { font-size: 13px; color: #ffffff; background: var(--card2); border: 1px solid var(--border2); padding: 2px 7px; border-radius: 4px; font-weight: 600; font-family: 'JetBrains Mono', monospace; white-space: nowrap; }
+    .bs-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .btn-add { background: var(--teal); border: none; color: #041020; padding: 5px 12px; border-radius: 8px; cursor: pointer; font-size: 13px; font-family: 'Inter', sans-serif; font-weight: 700; letter-spacing: 0.3px; white-space: nowrap; transition: all 0.15s; }
+    .btn-add:hover { background: var(--teal2); box-shadow: 0 0 18px rgba(16,217,160,0.35); transform: translateY(-1px); }
+    .t-search { background: var(--card2); border: 1px solid var(--border); color: var(--text); padding: 5px 10px; border-radius: 8px; font-size: 12px; font-family: 'Inter', sans-serif; outline: none; width: 100%; transition: border-color 0.15s, box-shadow 0.15s; }
+    .t-search:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(16,217,160,0.1); }
     .t-search::placeholder { color: var(--muted); }
-    .bs-max-btn {
-      background: var(--card2);
-      border: 1px solid var(--border);
-      color: var(--muted2);
-      width: 28px; height: 28px;
-      border-radius: 6px;
-      cursor: pointer;
-      font-size: 14px;
-      display: flex; align-items: center; justify-content: center;
-    }
-    .bs-max-btn:hover { border-color: var(--teal); color: var(--teal); }
-
-    /* table body scroll container */
-    .tbl-scroll {
-      max-height: 240px;
-      overflow-y: auto;
-      overflow-x: auto;
-      scrollbar-width: thin;
-      scrollbar-color: var(--border) transparent;
-      transition: max-height 0.3s ease;
-    }
-    .bets-section.maximized .tbl-scroll { max-height: 640px; }
+    .bs-max-btn { background: var(--card2); border: 1px solid var(--border); color: var(--muted2); width: 28px; height: 28px; border-radius: 7px; cursor: pointer; font-size: 14px; display: flex; align-items: center; justify-content: center; transition: all 0.15s; flex-shrink: 0; }
+    .bs-max-btn:hover { border-color: var(--teal); color: var(--teal); background: rgba(16,217,160,0.06); }
+    .tbl-scroll { max-height: 220px; overflow-y: auto; overflow-x: auto; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.06) transparent; transition: max-height 0.3s ease; }
+    .bets-section.maximized .tbl-scroll { max-height: 520px; }
 
     /* ── TABLE ───────────────────────────────────── */
-    .tbl-scroll table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .tbl-scroll table { width: 100%; border-collapse: collapse; font-size: 13px; table-layout: fixed; }
     .tbl-scroll thead tr { background: var(--card2); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 1; }
-    .tbl-scroll th { padding: 9px 12px; text-align: left; font-size: 10px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; white-space: nowrap; }
-    .tbl-scroll td { padding: 9px 12px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    .tbl-scroll th { padding: 6px 6px; text-align: left; font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; white-space: nowrap; overflow: hidden; }
+    .tbl-scroll th:nth-child(6), .tbl-scroll th:nth-child(7), .tbl-scroll th:nth-child(9), .tbl-scroll th:nth-child(10) { text-align: right; }
+    .tbl-scroll td { padding: 6px 6px; border-bottom: 1px solid var(--border); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tbl-scroll td:nth-child(6), .tbl-scroll td:nth-child(7), .tbl-scroll td:nth-child(9), .tbl-scroll td:nth-child(10) { text-align: right; font-family: 'JetBrains Mono', monospace; }
     .tbl-scroll tbody tr:last-child td { border-bottom: none; }
-    .tbl-scroll tbody tr:hover { background: var(--card2); }
-    .tbl-foot { background: var(--card2); border-top: 1px solid var(--border); padding: 8px 12px; font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; }
-    .rbadge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 10px; font-weight: 800; letter-spacing: 0.5px; }
-    .rbadge.W { background: rgba(0,229,180,.12); color: var(--teal); border: 1px solid rgba(0,229,180,.3); }
-    .rbadge.L { background: rgba(255,61,90,.12); color: var(--red);  border: 1px solid rgba(255,61,90,.3); }
+    .tbl-scroll tbody tr:hover { background: rgba(255,255,255,0.025); }
+    .tbl-foot { background: var(--card2); border-top: 1px solid var(--border); padding: 8px 14px; font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; font-family: 'JetBrains Mono', monospace; }
+    .rbadge { display: inline-block; padding: 2px 8px; border-radius: 20px; font-size: 10px; font-weight: 800; letter-spacing: 0.5px; font-family: 'Inter', sans-serif; }
+    .rbadge.W { background: rgba(16,217,160,.15); color: var(--teal); border: 1px solid rgba(16,217,160,.35); box-shadow: 0 0 8px rgba(16,217,160,.2); }
+    .rbadge.L { background: rgba(255,77,94,.15); color: var(--red); border: 1px solid rgba(255,77,94,.35); box-shadow: 0 0 8px rgba(255,77,94,.2); }
     .pos { color: var(--teal); font-weight: 700; }
-    .neg { color: var(--red);  font-weight: 700; }
-    .opill { background: var(--card2); border: 1px solid var(--border2); padding: 1px 7px; border-radius: 4px; font-size: 11px; color: var(--blue); font-weight: 600; }
-    .btag  { background: var(--card2); border: 1px solid var(--border2); padding: 1px 7px; border-radius: 4px; font-size: 11px; color: var(--purple); }
-    .ddot  { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: rgba(59,130,246,.15); border: 1px solid rgba(59,130,246,.3); font-size: 10px; font-weight: 700; color: var(--blue); }
-    .empty { padding: 32px; text-align: center; color: var(--muted); }
-    .btn-del {
-      background: none;
-      border: none;
-      color: var(--muted);
-      cursor: pointer;
-      font-size: 13px;
-      width: 22px; height: 22px;
-      border-radius: 4px;
-      display: inline-flex; align-items: center; justify-content: center;
-      transition: color .12s, background .12s;
-      padding: 0;
-    }
-    .btn-del:hover { color: var(--red); background: rgba(255,61,90,.1); }
+    .neg { color: var(--red); font-weight: 700; }
+    .opill { background: rgba(59,130,246,0.1); border: 1px solid rgba(59,130,246,0.25); padding: 2px 7px; border-radius: 6px; font-size: 11px; color: var(--blue); font-weight: 600; font-family: 'JetBrains Mono', monospace; }
+    .btag  { background: rgba(139,92,246,0.1); border: 1px solid rgba(139,92,246,0.2); padding: 2px 7px; border-radius: 6px; font-size: 11px; color: var(--purple); }
+    .ddot  { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: rgba(59,130,246,.12); border: 1px solid rgba(59,130,246,.25); font-size: 10px; font-weight: 700; color: var(--blue); font-family: 'JetBrains Mono', monospace; }
+    .empty { padding: 28px; text-align: center; color: var(--muted); }
+    .btn-del { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 13px; width: 22px; height: 22px; border-radius: 5px; display: inline-flex; align-items: center; justify-content: center; transition: color .12s, background .12s; padding: 0; }
+    .btn-del:hover { color: var(--red); background: rgba(255,77,94,.1); }
 
     /* ── MODAL ───────────────────────────────────── */
-    .overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.75); z-index: 200; align-items: center; justify-content: center; padding: 20px; }
+    .overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.82); z-index: 200; align-items: center; justify-content: center; padding: 20px; backdrop-filter: blur(6px); }
     .overlay.open { display: flex; }
-    .mcard { background: var(--card); border: 1px solid var(--border2); border-radius: 12px; width: 100%; max-width: 520px; padding: 24px; position: relative; max-height: 90vh; overflow-y: auto; }
-    .mcard h2 { font-size: 15px; font-weight: 800; margin-bottom: 18px; }
-    .mclose { position: absolute; top: 14px; right: 14px; background: var(--card2); border: 1px solid var(--border); color: var(--muted); width: 26px; height: 26px; border-radius: 6px; cursor: pointer; font-size: 14px; display: flex; align-items: center; justify-content: center; }
-    .mclose:hover { color: var(--text); }
-    .fgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .fg { display: flex; flex-direction: column; gap: 4px; } .fg.full { grid-column: span 2; }
-    .flbl { font-size: 10px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
-    .finput, .fselect { background: var(--card2); border: 1px solid var(--border); color: var(--text); padding: 7px 10px; border-radius: 6px; font-size: 13px; outline: none; width: 100%; }
-    .finput:focus, .fselect:focus { border-color: var(--teal); }
+    .mcard { background: var(--card); border: 1px solid var(--border2); border-radius: 14px; width: 100%; max-width: 520px; padding: 28px; position: relative; max-height: 90vh; overflow-y: auto; box-shadow: 0 32px 80px rgba(0,0,0,0.65), 0 0 0 1px rgba(255,255,255,0.04); }
+    .mcard h2 { font-size: 15px; font-weight: 800; margin-bottom: 20px; letter-spacing: 0.2px; }
+    .mclose { position: absolute; top: 16px; right: 16px; background: var(--card2); border: 1px solid var(--border); color: var(--muted); width: 28px; height: 28px; border-radius: 7px; cursor: pointer; font-size: 14px; display: flex; align-items: center; justify-content: center; transition: all 0.15s; }
+    .mclose:hover { color: var(--text); border-color: var(--border2); }
+    .fgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .fg { display: flex; flex-direction: column; gap: 5px; } .fg.full { grid-column: span 2; }
+    .flbl { font-size: 10px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; }
+    .finput, .fselect { background: var(--card2); border: 1px solid var(--border); color: var(--text); padding: 9px 12px; border-radius: 8px; font-size: 13px; font-family: 'Inter', sans-serif; outline: none; width: 100%; transition: border-color 0.15s, box-shadow 0.15s; color-scheme: dark; }
+    .finput:focus, .fselect:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(16,217,160,0.1); }
     .finput::placeholder { color: var(--muted); }
     .rtoggle { display: flex; gap: 8px; }
-    .rtoggle label { flex: 1; display: flex; align-items: center; justify-content: center; padding: 8px; border-radius: 6px; border: 2px solid var(--border); cursor: pointer; font-size: 13px; font-weight: 700; transition: all .15s; }
+    .rtoggle label { flex: 1; display: flex; align-items: center; justify-content: center; padding: 10px; border-radius: 8px; border: 1px solid var(--border); cursor: pointer; font-size: 13px; font-weight: 700; transition: all .15s; color: var(--muted2); }
     .rtoggle input { display: none; }
-    .rtoggle label:has(input[value="W"]:checked) { border-color: var(--teal); background: rgba(0,229,180,.08); color: var(--teal); }
-    .rtoggle label:has(input[value="L"]:checked) { border-color: var(--red); background: rgba(255,61,90,.08); color: var(--red); }
-    .mactions { display: flex; gap: 10px; margin-top: 18px; justify-content: flex-end; }
-    .btn-cancel2 { background: var(--card2); border: 1px solid var(--border); color: var(--muted); padding: 7px 16px; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 600; }
-    .btn-cancel2:hover { color: var(--text); }
-    .btn-submit { background: var(--teal); border: none; color: #050a12; padding: 7px 20px; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 800; }
-    .btn-submit:hover { background: var(--teal2); }
+    .rtoggle label:has(input[value="W"]:checked) { border-color: var(--teal); background: rgba(16,217,160,.1); color: var(--teal); box-shadow: 0 0 14px rgba(16,217,160,0.15); }
+    .rtoggle label:has(input[value="L"]:checked) { border-color: var(--red); background: rgba(255,77,94,.1); color: var(--red); box-shadow: 0 0 14px rgba(255,77,94,0.15); }
+    .mactions { display: flex; gap: 10px; margin-top: 20px; justify-content: flex-end; }
+    .btn-cancel2 { background: var(--card2); border: 1px solid var(--border); color: var(--muted); padding: 8px 18px; border-radius: 7px; cursor: pointer; font-size: 12px; font-family: 'Inter', sans-serif; font-weight: 600; transition: all 0.15s; }
+    .btn-cancel2:hover { color: var(--text); border-color: var(--border2); }
+    .btn-submit { background: var(--teal); border: none; color: #041020; padding: 8px 22px; border-radius: 7px; cursor: pointer; font-size: 12px; font-family: 'Inter', sans-serif; font-weight: 800; transition: all 0.15s; }
+    .btn-submit:hover { background: var(--teal2); box-shadow: 0 0 18px rgba(16,217,160,0.3); }
+
+    /* ── STATS MODAL ─────────────────────────────── */
+    .stats-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.75); z-index: 200; align-items: flex-start; justify-content: center; padding: 20px; overflow-y: auto; backdrop-filter: blur(6px); }
+    .stats-overlay.open { display: flex; }
+    .stats-panel { background: var(--card); border: 1px solid var(--border2); border-radius: 14px; width: 100%; max-width: 600px; padding: 24px; position: relative; margin: auto; box-shadow: 0 32px 80px rgba(0,0,0,0.65), 0 0 0 1px rgba(255,255,255,0.04); }
+    .sp-hdr { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
+    .sp-hdr-icon { font-size: 16px; }
+    .sp-hdr h2 { font-size: 25px; font-weight: 800; color: var(--text); }
+    .sp-close { margin-left: auto; background: var(--card2); border: 1px solid var(--border); color: var(--muted); width: 28px; height: 28px; border-radius: 7px; cursor: pointer; font-size: 14px; display: flex; align-items: center; justify-content: center; transition: all 0.15s; }
+    .sp-close:hover { color: var(--text); border-color: var(--border2); }
+    .sp-section-lbl { font-size: 9px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 8px; margin-top: 4px; }
+    .sp-table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+    .sp-table tr { border-bottom: 1px solid var(--border); }
+    .sp-table tr:last-child { border-bottom: none; }
+    .sp-table td { padding: 9px 12px; font-size: 12px; vertical-align: middle; }
+    .sp-table td:nth-child(1), .sp-table td:nth-child(3) { color: var(--muted2); font-weight: 500; width: 25%; }
+    .sp-table td:nth-child(2), .sp-table td:nth-child(4) { font-family: 'JetBrains Mono', monospace; font-weight: 700; text-align: right; width: 25%; }
+    .sp-table td:nth-child(3) { padding-left: 24px; border-left: 1px solid var(--border); }
+    .sp-divider { border: none; border-top: 1px solid var(--border); margin: 4px 0 16px; }
+    .sp-book-row { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-bottom: 1px solid var(--border); font-size: 12px; }
+    .sp-book-row:last-child { border-bottom: none; }
+    .sp-book-name { font-weight: 700; color: var(--text); width: 90px; flex-shrink: 0; }
+    .sp-book-profit { font-family: 'JetBrains Mono', monospace; font-weight: 800; font-size: 13px; min-width: 90px; }
+    .sp-book-meta { font-size: 11px; color: var(--muted); font-family: 'JetBrains Mono', monospace; }
+    .sp-book-roi { margin-left: auto; font-size: 11px; font-weight: 700; font-family: 'JetBrains Mono', monospace; padding: 2px 8px; border-radius: 20px; }
+    .sp-book-roi.pos { background: rgba(16,217,160,.12); color: var(--teal); border: 1px solid rgba(16,217,160,.25); }
+    .sp-book-roi.neg { background: rgba(255,77,94,.12); color: var(--red); border: 1px solid rgba(255,77,94,.25); }
 
     /* ── RESPONSIVE ──────────────────────────────── */
-    @media (max-width: 1200px) { .stats-row { grid-template-columns: repeat(3, 1fr); } }
-    @media (max-width: 1000px) { .charts-half, .charts-third { grid-template-columns: 1fr; } }
-    @media (max-width: 900px)  { .sidebar { display: none; } }
+    @media (max-width: 1200px) {
+      .top-row { grid-template-columns: 1.4fr 1.4fr 1fr 1fr 1fr; }
+      .top-row .stat-card:nth-child(6),
+      .top-row .stat-card:nth-child(7) { display: none; }
+    }
+    @media (max-width: 1000px) {
+      .main-grid { grid-template-columns: 1fr; }
+      .insights-row { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 700px) {
+      .top-row { grid-template-columns: 1fr 1fr; }
+      .hero-num { font-size: 26px; }
+    }
   </style>
 </head>
 <body>
+
+<!-- SIDEBAR BACKDROP -->
+<div class="sb-backdrop" id="sb-backdrop" onclick="toggleFilters()"></div>
+
+<!-- SIDEBAR (filter panel, always overlay) -->
+<aside class="sidebar" id="sidebar">
+  <button class="sb-date-btn">SET DATE RANGE</button>
+  <div class="sf"><div class="sf-lbl">Year</div><div class="sf-list" id="sf-year"></div></div>
+  <div class="sf"><div class="sf-lbl">Month</div><div class="sf-list" id="sf-month"></div></div>
+  <div class="sf"><div class="sf-lbl">Day</div><div class="sf-list" id="sf-day"></div></div>
+  <div class="sf"><div class="sf-lbl">Sportsbook</div><div class="sf-list" id="sf-book"></div></div>
+  <div class="sf"><div class="sf-lbl">Sports</div><div class="sf-list" id="sf-sport"></div></div>
+  <div class="sf"><div class="sf-lbl">Result</div><div class="sf-list" id="sf-result"></div></div>
+  <div class="sb-spacer"></div>
+  <button class="sb-reset" onclick="clearFilters()">⟳ RESET FILTERS</button>
+  <button class="sb-clear" onclick="clearAllData()">⚠ CLEAR ALL DATA</button>
+  <button class="sb-io" onclick="exportBets()">↓ EXPORT BACKUP</button>
+  <button class="sb-io" onclick="document.getElementById('import-file').click()">↑ IMPORT BACKUP</button>
+  <input type="file" id="import-file" accept=".json" style="display:none" onchange="importBets(event)" />
+</aside>
+
+<!-- STATS MODAL -->
+<div class="stats-overlay" id="stats-overlay">
+  <div class="stats-panel">
+    <div class="sp-hdr">
+      <span class="sp-hdr-icon">📊</span>
+      <h2>Statistics</h2>
+      <button class="sp-close" onclick="closeStats()">✕</button>
+    </div>
+    <div class="sp-section-lbl">Overview</div>
+    <hr class="sp-divider" />
+    <table class="sp-table"><tbody id="sp-overview"></tbody></table>
+    <div class="sp-section-lbl">By Sportsbook</div>
+    <hr class="sp-divider" />
+    <div id="sp-books"></div>
+  </div>
+</div>
 
 <!-- MODAL -->
 <div class="overlay" id="overlay">
@@ -395,144 +487,213 @@
 </div>
 
 <div class="app">
-
-  <!-- ── LEFT SIDEBAR (FILTERS) ──────────────── -->
-  <aside class="sidebar">
-    <button class="sb-date-btn">SET DATE RANGE</button>
-
-    <div class="sf"><div class="sf-lbl">Year</div><div class="sf-list" id="sf-year"></div></div>
-    <div class="sf"><div class="sf-lbl">Month</div><div class="sf-list" id="sf-month"></div></div>
-    <div class="sf"><div class="sf-lbl">Day</div><div class="sf-list" id="sf-day"></div></div>
-    <div class="sf"><div class="sf-lbl">Sportsbook</div><div class="sf-list" id="sf-book"></div></div>
-    <div class="sf"><div class="sf-lbl">Sports</div><div class="sf-list" id="sf-sport"></div></div>
-    <div class="sf"><div class="sf-lbl">Result</div><div class="sf-list" id="sf-result"></div></div>
-
-    <div class="sb-spacer"></div>
-    <button class="sb-reset" onclick="clearFilters()">⟳ RESET FILTERS</button>
-    <button class="sb-clear" onclick="clearAllData()">⚠ CLEAR ALL DATA</button>
-    <button class="sb-io" onclick="exportBets()">↓ EXPORT BACKUP</button>
-    <button class="sb-io" onclick="document.getElementById('import-file').click()">↑ IMPORT BACKUP</button>
-    <input type="file" id="import-file" accept=".json" style="display:none" onchange="importBets(event)" />
-  </aside>
-
-  <!-- ── MAIN (STATS + CHARTS) ───────────────── -->
   <div class="main-wrap">
+
+    <!-- ── TOP BAR ──────────────────────────────── -->
     <header class="topbar">
       <div class="topbar-brand">
         <h1>Cold Lock Club</h1>
         <span>Sharp Picks. Cold Hard Value.</span>
       </div>
+      <div class="topbar-center">
+        <button class="topbar-nav-btn">DASHBOARD</button>
+      </div>
+      <div class="topbar-actions">
+        <button class="topbar-btn tb-teal" id="btn-filters" onclick="toggleFilters()">
+          <span class="topbar-btn-icon">≡</span> Filters
+        </button>
+        <button class="topbar-btn tb-active" id="btn-stats" onclick="openStats()">
+          <span class="topbar-btn-icon">📊</span> Statistics
+        </button>
+      </div>
     </header>
 
     <div class="content">
 
-      <!-- STATS -->
-      <div class="stats-row">
-        <div class="stat-card c-teal">
-          <div class="stat-top"><span class="stat-icon">💳</span><span class="stat-badge pos" id="sb-change">+22.25%</span></div>
-          <div class="stat-lbl">Current Balance</div>
-          <div class="stat-val teal" id="sv-bal">₱73,350</div>
-          <div class="stat-desc">Total liquidity</div>
+      <!-- ROW 1: HERO + STAT CARDS IN ONE ROW -->
+      <div class="top-row">
+
+        <!-- Hero: Balance -->
+        <div class="hero-card hc-teal" id="hc-bal">
+          <div class="hero-top">
+            <span class="hero-lbl">Current Balance</span>
+            <span class="hero-trend pos" id="sb-change">↑ +22.25% vs start</span>
+          </div>
+          <div class="hero-num ice" id="sv-bal">₱73,350</div>
+          <div class="hero-ctx" id="hctx-bal">from ₱60,000 starting</div>
+          <div class="hero-spark"><canvas id="cSparkBal"></canvas></div>
         </div>
-        <div class="stat-card c-teal" id="sc-pnl">
-          <div class="stat-top"><span class="stat-icon">📈</span></div>
-          <div class="stat-lbl">Net Profit</div>
-          <div class="stat-val teal" id="sv-pnl">+₱13,350</div>
-          <div class="stat-desc">Period growth</div>
+
+        <!-- Hero: Net Profit -->
+        <div class="hero-card hc-teal" id="hc-pnl">
+          <div class="hero-top">
+            <span class="hero-lbl">Net Profit</span>
+            <span class="hero-trend neu" id="ht-pnl">— MoM</span>
+          </div>
+          <div class="hero-num pos" id="sv-pnl">+₱13,350</div>
+          <div class="hero-ctx" id="sv-pnl-sub">ROI 15.34% · 29 bets</div>
+          <div class="hero-spark"><canvas id="cSparkPnl"></canvas></div>
         </div>
+
+        <!-- Stat: Unit Gain -->
         <div class="stat-card c-amber">
           <div class="stat-top"><span class="stat-icon">🎯</span></div>
           <div class="stat-lbl">Unit Gain</div>
           <div class="stat-val amber" id="sv-unit">4.45u</div>
           <div class="stat-desc">Normalized yield</div>
         </div>
+
+        <!-- Stat: Total Bets -->
         <div class="stat-card c-blue">
           <div class="stat-top"><span class="stat-icon">#</span></div>
           <div class="stat-lbl">Total Bets</div>
           <div class="stat-val blue" id="sv-bets">29</div>
           <div class="stat-desc" id="sd-bets">₱87,000 wagered</div>
         </div>
+
+        <!-- Stat: Winrate -->
         <div class="stat-card c-teal" id="sc-wr">
           <div class="stat-top"><span class="stat-icon">🎯</span></div>
           <div class="stat-lbl">Winrate</div>
           <div class="stat-val teal" id="sv-wr">62.1%</div>
           <div class="stat-desc" id="sd-wr">18W / 11L</div>
         </div>
+
+        <!-- Stat: ROI -->
         <div class="stat-card c-purple">
           <div class="stat-top"><span class="stat-icon">📊</span></div>
           <div class="stat-lbl">ROI</div>
           <div class="stat-val purple" id="sv-roi">15.34%</div>
           <div class="stat-desc">Return efficiency</div>
         </div>
-      </div>
 
-      <!-- DAILY P&L + BETS (side by side) -->
-      <div class="chart-bets-row">
-
-        <!-- Left: Daily Profit / Loss chart -->
-        <div class="chart-card">
-          <div class="chart-hdr"><span class="chart-hdr-icon">📅</span><h3>Daily Profit / Loss</h3></div>
-          <div class="chart-box h240"><canvas id="cDaily"></canvas></div>
+        <!-- Stat: Current Streak -->
+        <div class="stat-card c-amber" id="sc-streak">
+          <div class="stat-top"><span class="stat-icon" id="si-streak">🔥</span></div>
+          <div class="stat-lbl">Current Streak</div>
+          <div class="stat-val amber" id="sv-streak">—</div>
+          <div class="stat-desc" id="sd-streak">Recent form</div>
         </div>
 
-        <!-- Right: Bets list -->
-        <div class="bets-section" id="bets-section">
-          <div class="bs-header">
-            <div class="bs-title">
-              <span style="font-size:13px">📋</span>
-              <h2>Bets</h2>
-              <span class="bs-count" id="tcount">29 bets</span>
+      </div><!-- /top-row -->
+
+      <!-- ROW 2: SHARP EDGE + MONTHLY GOAL -->
+      <div class="insights-row">
+        <div class="edge-card card-alt">
+          <div class="edge-hdr">
+            <span style="font-size:14px">⚡</span>
+            <h3>Sharp Edge</h3>
+          </div>
+          <div class="edge-items" id="edge-items">
+            <div class="edge-none">Not enough data yet (min 5 bets per category).</div>
+          </div>
+        </div>
+
+        <div class="goal-card card-alt">
+          <div class="goal-hdr">
+            <div class="goal-hdr-left">
+              <span style="font-size:14px">🎯</span>
+              <h3>Monthly Goal</h3>
             </div>
-            <div class="bs-actions">
-              <button class="btn-add" onclick="openModal()">＋ Add Bet</button>
-              <button class="bs-max-btn" id="bs-max-btn" onclick="toggleBetsSection()" title="Expand">⤢</button>
+            <div class="goal-input-wrap">
+              <span class="goal-input-prefix">₱</span>
+              <input class="goal-input" id="goal-input" type="number" min="1000" step="1000" value="10000" title="Set monthly profit target" onchange="setMonthlyGoal(this.value)" />
             </div>
           </div>
-          <div style="padding:6px 12px 8px">
-            <input class="t-search" id="srch" type="text" placeholder="Search bets…" oninput="refresh()" style="width:100%" />
+          <div class="goal-metrics">
+            <div class="goal-metric">
+              <div class="goal-metric-lbl">This Month</div>
+              <div class="goal-metric-val pos" id="goal-profit">—</div>
+            </div>
+            <div class="goal-metric">
+              <div class="goal-metric-lbl">Target</div>
+              <div class="goal-metric-val" style="color:#00bf63" id="goal-target">₱10,000</div>
+            </div>
+            <div class="goal-metric">
+              <div class="goal-metric-lbl">Progress</div>
+              <div class="goal-metric-val" style="color:var(--muted2)" id="goal-pct">0%</div>
+            </div>
+            <div class="goal-metric">
+              <div class="goal-metric-lbl">Days Left</div>
+              <div class="goal-metric-val" style="color:var(--muted2);font-size:14px" id="goal-days">—</div>
+            </div>
           </div>
-          <div class="tbl-scroll">
-            <table>
-              <thead><tr>
-                <th>#</th><th>Date</th><th>Day</th><th>Book</th>
-                <th>Description</th><th>Odds</th><th>Wager</th>
-                <th>Result</th><th>Profit</th><th>Balance</th><th>Actions</th>
-              </tr></thead>
-              <tbody id="tbody"></tbody>
-            </table>
+          <div class="goal-bar-track">
+            <div class="goal-bar-fill on-track" id="goal-bar" style="width:0%"></div>
           </div>
-          <div class="tbl-foot">
-            <span id="tfoot-count"></span>
-            <span>₱3,000/unit</span>
+          <div class="goal-footer">
+            <div class="goal-pace" id="goal-pace">—</div>
+            <div class="goal-days" id="goal-days-sub">—</div>
+          </div>
+        </div>
+      </div><!-- /insights-row -->
+
+      <!-- ROW 3: MAIN GRID (left charts | right column) -->
+      <div class="main-grid">
+
+        <!-- LEFT COLUMN -->
+        <div class="left-col">
+          <div class="chart-card">
+            <div class="chart-hdr"><span class="chart-hdr-icon">📅</span><h3>Daily Profit / Loss</h3></div>
+            <div class="chart-box h300"><canvas id="cDaily"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-hdr"><span class="chart-hdr-icon">📈</span><h3>Bankroll Velocity Curve</h3></div>
+            <div class="chart-box h200"><canvas id="cBal"></canvas></div>
           </div>
         </div>
 
-      </div><!-- /chart-bets-row -->
+        <!-- RIGHT COLUMN -->
+        <div class="right-col">
+          <!-- Bets table -->
+          <div class="bets-section" id="bets-section">
+            <div class="bs-header">
+              <div class="bs-title">
+                <span style="font-size:13px">📋</span>
+                <h2>Bets</h2>
+                <span class="bs-count" id="tcount">29 bets</span>
+              </div>
+              <div class="bs-actions">
+                <button class="btn-add" onclick="openModal()">＋ Add Bet</button>
+                <button class="bs-max-btn" id="bs-max-btn" onclick="toggleBetsSection()" title="Expand">⤢</button>
+              </div>
+            </div>
+            <div style="padding:5px 10px 7px">
+              <input class="t-search" id="srch" type="text" placeholder="Search bets…" oninput="refresh()" />
+            </div>
+            <div class="tbl-scroll">
+              <table>
+                <thead><tr>
+                  <th>#</th><th>Date</th><th>Day</th><th>Book</th>
+                  <th>Description</th><th>Odds</th><th>Wager</th>
+                  <th>Result</th><th>Profit</th><th>Balance</th><th>Actions</th>
+                </tr></thead>
+                <tbody id="tbody"></tbody>
+              </table>
+            </div>
+            <div class="tbl-foot">
+              <span id="tfoot-count"></span>
+              <span>₱3,000/unit</span>
+            </div>
+          </div>
 
-      <!-- BANKROLL + WIN/LOSS -->
-      <div class="charts-third">
-        <div class="chart-card" style="grid-column:span 2">
-          <div class="chart-hdr"><span class="chart-hdr-icon">📈</span><h3>Bankroll Velocity Curve</h3></div>
-          <div class="chart-box h200"><canvas id="cBal"></canvas></div>
+          <!-- Risk Settlement + Profit by Sportsbook side by side -->
+          <div style="display:grid;grid-template-columns:1fr 1.6fr;gap:14px">
+            <div class="chart-card chart-card-dark">
+              <div class="chart-hdr"><span class="chart-hdr-icon">⚖️</span><h3>Risk Settlement</h3></div>
+              <div class="chart-box h180"><canvas id="cWL"></canvas></div>
+            </div>
+            <div class="chart-card chart-card-dark">
+              <div class="chart-hdr"><span class="chart-hdr-icon">🏦</span><h3>Profit by Sportsbook</h3></div>
+              <div class="chart-box h180"><canvas id="cBook"></canvas></div>
+            </div>
+          </div>
         </div>
-        <div class="chart-card">
-          <div class="chart-hdr"><span class="chart-hdr-icon">⚖️</span><h3>Risk Settlement</h3></div>
-          <div class="chart-box h200"><canvas id="cWL"></canvas></div>
-        </div>
-      </div>
 
-      <!-- SPORTSBOOK -->
-      <div class="charts-full" style="margin-bottom:20px">
-        <div class="chart-card">
-          <div class="chart-hdr"><span class="chart-hdr-icon">🏦</span><h3>Profit by Sportsbook</h3></div>
-          <div class="chart-box h180"><canvas id="cBook"></canvas></div>
-        </div>
-      </div>
+      </div><!-- /main-grid -->
 
     </div><!-- /content -->
   </div><!-- /main-wrap -->
-
-
 </div><!-- /app -->
 
 <script>
@@ -569,8 +730,9 @@ const STARTER_BETS = [
   {date:"08-Apr-26",day:8,sport:"Basketball",book:"MSW",       tipster:"Expert NBA VIP",desc:"Jokic",                odd:1.89,wager:3000,result:"W",ret:5670, profit:2670, balance:73350},
 ];
 let bets = JSON.parse(localStorage.getItem('coldLockClub_bets') || 'null') || STARTER_BETS;
+let monthlyGoal = parseInt(localStorage.getItem('coldLockClub_monthlyGoal') || '10000');
 
-const INIT = 60000;
+const INIT = 100000;
 function saveBets() { localStorage.setItem('coldLockClub_bets', JSON.stringify(bets)); }
 const MN = ['','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const MM = {Jan:1,Feb:2,Mar:3,Apr:4,May:5,Jun:6,Jul:7,Aug:8,Sep:9,Oct:10,Nov:11,Dec:12};
@@ -635,7 +797,10 @@ function clearFilters() { Object.keys(F).forEach(k=>F[k]=null); buildSidebar(); 
 // ── REFRESH ───────────────────────────────────────────────
 function refresh() {
   const fb=filtered();
+  _lastFb = fb;
   drawTable(fb); drawStats(fb); drawCharts(fb);
+  drawSharpEdge(fb); drawMonthlyGoal();
+  if (document.getElementById('stats-overlay').classList.contains('open')) drawStatsModal(fb);
 }
 
 // ── TABLE ─────────────────────────────────────────────────
@@ -644,20 +809,20 @@ function drawTable(fb) {
   const rows=fb.filter(b=>!q||b.desc.toLowerCase().includes(q)||b.book.toLowerCase().includes(q));
   document.getElementById('tbody').innerHTML = rows.length ? rows.map(b=>`
     <tr>
-      <td style="color:var(--muted);font-size:11px">${bets.indexOf(b)+1}</td>
-      <td style="font-size:11px">${b.date}</td>
+      <td style="color:var(--muted)">${bets.indexOf(b)+1}</td>
+      <td>${b.date}</td>
       <td><span class="ddot">${b.day}</span></td>
       <td><span class="btag">${b.book}</span></td>
-      <td style="max-width:160px;overflow:hidden;text-overflow:ellipsis;font-size:11px">${b.desc}</td>
+      <td style="max-width:140px;overflow:hidden;text-overflow:ellipsis">${b.desc}</td>
       <td><span class="opill">${b.odd.toFixed(2)}</span></td>
-      <td style="font-size:11px">${fmt(b.wager)}</td>
+      <td>${fmt(b.wager)}</td>
       <td><span class="rbadge ${b.result}">${b.result}</span></td>
-      <td class="${b.profit>=0?'pos':'neg'}" style="font-size:11px">${fmts(b.profit)}</td>
-      <td style="font-weight:700;font-size:11px">₱${b.balance.toLocaleString()}</td>
+      <td class="${b.profit>=0?'pos':'neg'}">${fmts(b.profit)}</td>
+      <td style="font-weight:700">₱${b.balance.toLocaleString()}</td>
       <td><button class="btn-del" onclick="deleteBet(${bets.indexOf(b)})" title="Delete bet">✕</button></td>
     </tr>`).join('')
     : `<tr><td colspan="11" class="empty">No bets match the current filters.</td></tr>`;
-  document.getElementById('tcount').textContent     = `${rows.length} bet${rows.length!==1?'s':''}`;
+  document.getElementById('tcount').textContent      = `${rows.length} bet${rows.length!==1?'s':''}`;
   document.getElementById('tfoot-count').textContent = `Showing ${rows.length} of ${bets.length} bets`;
 }
 
@@ -672,17 +837,32 @@ function drawStats(fb) {
   const roi = wag>0 ? (pnl/wag*100) : 0;
   const wr  = fb.length>0 ? (w/fb.length*100) : 0;
   const units= +fb.reduce((s,b)=>s+(b.result==='W'?(b.odd-1):-1),0).toFixed(2);
-  const pct = sb>0 ? ((end-sb)/sb*100) : 0;
+  const pct = ((end-INIT)/INIT*100);
   const pos = pnl>=0;
 
-  document.getElementById('sv-bal').textContent  = '₱'+end.toLocaleString();
-  document.getElementById('sv-bal').className    = 'stat-val '+(pos?'teal':'red');
-  document.getElementById('sb-change').textContent = (pct>=0?'+':'')+pct.toFixed(2)+'%';
-  document.getElementById('sb-change').className = 'stat-badge '+(pct>=0?'pos':'neg');
+  document.getElementById('sv-bal').textContent = '₱'+end.toLocaleString();
+  document.getElementById('sv-bal').className   = 'hero-num ice';
+  const balTrend = document.getElementById('sb-change');
+  balTrend.textContent = (pct>=0?'↑ +':'↓ ')+Math.abs(pct).toFixed(2)+'% vs start';
+  balTrend.className   = 'hero-trend '+(pct>=0?'pos':'neg');
+  document.getElementById('hctx-bal').textContent = `from ₱${INIT.toLocaleString()} starting`;
 
-  document.getElementById('sc-pnl').className   = pos?'stat-card c-teal':'stat-card c-red';
+  document.getElementById('hc-pnl').className = 'hero-card '+(pos?'hc-teal':'hc-red');
   document.getElementById('sv-pnl').textContent = fmts(pnl);
-  document.getElementById('sv-pnl').className   = 'stat-val '+(pos?'teal':'red');
+  document.getElementById('sv-pnl').className   = 'hero-num '+(pos?'pos':'neg');
+  document.getElementById('sv-pnl-sub').textContent = `ROI ${roi.toFixed(2)}% · ${fb.length} bet${fb.length!==1?'s':''}`;
+
+  const mom = calcMoMTrend(fb);
+  const trendEl = document.getElementById('ht-pnl');
+  if (mom !== null) {
+    trendEl.textContent = (mom>=0?'↑ +':'↓ ')+Math.abs(mom).toFixed(1)+'% MoM';
+    trendEl.className   = 'hero-trend '+(mom>=0?'pos':'neg');
+  } else {
+    trendEl.textContent = '— MoM';
+    trendEl.className   = 'hero-trend neu';
+  }
+
+  updateSparklines(fb);
 
   document.getElementById('sv-unit').textContent = (units>=0?'+':'')+units+'u';
   document.getElementById('sv-unit').className   = 'stat-val '+(units>=0?'amber':'red');
@@ -696,13 +876,216 @@ function drawStats(fb) {
   document.getElementById('sd-wr').textContent  = w+'W / '+l+'L';
 
   document.getElementById('sv-roi').textContent = roi.toFixed(2)+'%';
+
+  const streak = calcStreak(fb);
+  const sc = document.getElementById('sc-streak');
+  const sv2 = document.getElementById('sv-streak');
+  const si = document.getElementById('si-streak');
+  const sd = document.getElementById('sd-streak');
+  if (!streak.count) {
+    sc.className = 'stat-card c-amber';
+    sv2.className = 'stat-val amber'; sv2.textContent = '—';
+    si.textContent = '📊'; sd.textContent = 'No bets';
+  } else if (streak.type === 'W') {
+    sc.className = 'stat-card c-teal';
+    sv2.className = 'stat-val teal'; sv2.textContent = `🔥 ${streak.count}W`;
+    si.textContent = ''; sd.textContent = streak.count===1?'Last bet a win':`${streak.count} wins running`;
+  } else {
+    sc.className = 'stat-card c-red';
+    sv2.className = 'stat-val red'; sv2.textContent = `❄️ ${streak.count}L`;
+    si.textContent = ''; sd.textContent = streak.count===1?'Last bet a loss':`${streak.count} losses running`;
+  }
+}
+
+// ── MOM TREND ─────────────────────────────────────────────
+function calcMoMTrend(fb) {
+  if (!fb.length) return null;
+  const lastD   = pd(fb[fb.length-1].date);
+  const prevM   = lastD.month===1 ? 12 : lastD.month-1;
+  const prevY   = lastD.month===1 ? lastD.year-1 : lastD.year;
+  const curPnl  = fb.reduce((s,b)=>s+b.profit, 0);
+  const prevBets= bets.filter(b=>{ const d=pd(b.date); return d.month===prevM && d.year===prevY; });
+  if (!prevBets.length) return null;
+  const prevPnl = prevBets.reduce((s,b)=>s+b.profit, 0);
+  if (prevPnl===0) return curPnl>=0 ? 100 : -100;
+  return (curPnl-prevPnl)/Math.abs(prevPnl)*100;
+}
+
+// ── SPARKLINES ────────────────────────────────────────────
+function sparkGrad(ctx, r, g, b) {
+  const grad = ctx.createLinearGradient(0, 0, 0, 40);
+  grad.addColorStop(0, `rgba(${r},${g},${b},0.32)`);
+  grad.addColorStop(1, `rgba(${r},${g},${b},0)`);
+  return grad;
+}
+
+const sparkOpts = {
+  responsive: true, maintainAspectRatio: false,
+  animation: false,
+  plugins: { legend:{display:false}, tooltip:{enabled:false} },
+  scales: { x:{display:false}, y:{display:false,beginAtZero:false} },
+  elements: { point:{radius:0,hoverRadius:0}, line:{tension:0.4,borderWidth:1.8} }
+};
+
+const balSparkCtx = document.getElementById('cSparkBal').getContext('2d');
+const balSparkData = [INIT, ...bets.map(b=>b.balance)];
+let cSparkBal = new Chart(document.getElementById('cSparkBal'), {
+  type:'line',
+  data:{
+    labels: balSparkData.map((_,i)=>i),
+    datasets:[{ data:balSparkData, borderColor:'#10D9A0', backgroundColor:sparkGrad(balSparkCtx,16,217,160), fill:true }]
+  },
+  options: sparkOpts
+});
+
+const pnlSparkCtx = document.getElementById('cSparkPnl').getContext('2d');
+const pnlRunning = (() => { let r=0; return [0,...bets.map(b=>(r+=b.profit,r))]; })();
+const initPnlColor = pnlRunning[pnlRunning.length-1]>=0 ? [16,217,160] : [255,77,94];
+let cSparkPnl = new Chart(document.getElementById('cSparkPnl'), {
+  type:'line',
+  data:{
+    labels: pnlRunning.map((_,i)=>i),
+    datasets:[{ data:pnlRunning, borderColor:`rgb(${initPnlColor[0]},${initPnlColor[1]},${initPnlColor[2]})`, backgroundColor:sparkGrad(pnlSparkCtx,...initPnlColor), fill:true }]
+  },
+  options: sparkOpts
+});
+
+function updateSparklines(fb) {
+  const balData = [INIT, ...bets.map(b=>b.balance)];
+  cSparkBal.data.labels = balData.map((_,i)=>i);
+  cSparkBal.data.datasets[0].data = balData;
+  cSparkBal.update('none');
+
+  let run=0;
+  const pnlData = [0, ...fb.map(b=>(run+=b.profit, run))];
+  const isPos = run >= 0;
+  const [r,g,b_] = isPos ? [16,217,160] : [255,77,94];
+  const ctx2 = document.getElementById('cSparkPnl').getContext('2d');
+  cSparkPnl.data.labels = pnlData.map((_,i)=>i);
+  cSparkPnl.data.datasets[0].data = pnlData;
+  cSparkPnl.data.datasets[0].borderColor = `rgb(${r},${g},${b_})`;
+  cSparkPnl.data.datasets[0].backgroundColor = sparkGrad(ctx2,r,g,b_);
+  cSparkPnl.update('none');
+}
+
+// ── STREAK ────────────────────────────────────────────────
+function calcStreak(fb) {
+  if (!fb.length) return { count: 0, type: null };
+  const type = fb[fb.length - 1].result;
+  let count = 0;
+  for (let i = fb.length - 1; i >= 0; i--) {
+    if (fb[i].result === type) count++;
+    else break;
+  }
+  return { count, type };
+}
+
+// ── SHARP EDGE ────────────────────────────────────────────
+function drawSharpEdge(fb) {
+  const MIN = 5;
+  const sports = {}, books = {};
+  fb.forEach(b => {
+    if (!sports[b.sport]) sports[b.sport] = { pnl:0, wag:0, n:0 };
+    sports[b.sport].pnl += b.profit; sports[b.sport].wag += b.wager; sports[b.sport].n++;
+    if (!books[b.book])  books[b.book]  = { pnl:0, wag:0, n:0 };
+    books[b.book].pnl  += b.profit; books[b.book].wag  += b.wager; books[b.book].n++;
+  });
+
+  const rank = obj => Object.entries(obj)
+    .filter(([,v]) => v.n >= MIN)
+    .map(([name, v]) => ({ name, roi: v.wag > 0 ? v.pnl / v.wag * 100 : 0, n: v.n }))
+    .sort((a, b) => b.roi - a.roi);
+
+  const topSport = rank(sports)[0] || null;
+  const topBook  = rank(books)[0]  || null;
+
+  const container = document.getElementById('edge-items');
+  if (!topSport && !topBook) {
+    container.innerHTML = `<div class="edge-none">Not enough data yet (min ${MIN} bets per category).</div>`;
+    return;
+  }
+
+  const row = (typeLabel, item) => {
+    if (!item) return `<div class="edge-item"><span class="edge-type">${typeLabel}</span><span class="edge-none" style="font-size:11px">Not enough data</span></div>`;
+    const roiSign = item.roi >= 0 ? '+' : '';
+    const cls = item.roi >= 0 ? 'pos' : 'neg';
+    return `<div class="edge-item">
+      <span class="edge-type">${typeLabel}</span>
+      <span class="edge-name">${item.name}</span>
+      <span class="edge-roi ${cls}">${roiSign}${item.roi.toFixed(1)}% ROI</span>
+    </div>
+    <div style="padding-left:54px;margin-top:-4px;margin-bottom:2px">
+      <span class="edge-meta">${item.n} bets</span>
+    </div>`;
+  };
+
+  container.innerHTML = row('Sport', topSport) + row('Book', topBook);
+}
+
+// ── MONTHLY GOAL ──────────────────────────────────────────
+function drawMonthlyGoal() {
+  const now = new Date();
+  const curMonth = now.getMonth() + 1;
+  const curYear  = now.getFullYear();
+  const daysInMonth = new Date(curYear, curMonth, 0).getDate();
+  const dayOfMonth  = now.getDate();
+  const daysRemaining = daysInMonth - dayOfMonth;
+  const daysElapsed   = dayOfMonth;
+
+  const monthBets = bets.filter(b => {
+    const d = pd(b.date);
+    return d.month === curMonth && d.year === curYear;
+  });
+
+  const profit = monthBets.reduce((s, b) => s + b.profit, 0);
+  const goal   = monthlyGoal;
+  const rawPct = goal > 0 ? profit / goal * 100 : 0;
+  const fillPct = Math.max(0, Math.min(rawPct, 100));
+
+  const pacePerDay = daysElapsed > 0 ? profit / daysElapsed : 0;
+  const projected  = Math.round(profit + pacePerDay * daysRemaining);
+
+  let barClass = 'on-track';
+  if (rawPct < 40 && daysElapsed > daysInMonth * 0.6) barClass = 'way-behind';
+  else if (projected < goal * 0.85) barClass = 'behind';
+
+  const profitEl = document.getElementById('goal-profit');
+  profitEl.textContent = fmts(profit);
+  profitEl.className   = 'goal-metric-val ' + (profit >= 0 ? 'pos' : 'neg');
+
+  document.getElementById('goal-target').textContent = '₱' + goal.toLocaleString();
+  document.getElementById('goal-pct').textContent    = rawPct.toFixed(1) + '%';
+  document.getElementById('goal-days').textContent   = daysRemaining + 'd';
+
+  const bar = document.getElementById('goal-bar');
+  bar.style.width = fillPct + '%';
+  bar.className   = 'goal-bar-fill ' + barClass;
+
+  const paceEl = document.getElementById('goal-pace');
+  paceEl.textContent = monthBets.length === 0
+    ? 'No bets this month yet'
+    : `At current pace: ${fmts(projected)} by month end`;
+  paceEl.className = 'goal-pace ' + (projected >= goal ? 'pos' : projected >= goal * 0.75 ? '' : 'neg');
+
+  const MN_FULL = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  document.getElementById('goal-days-sub').textContent = MN_FULL[curMonth - 1] + ' · ' + daysRemaining + ' days remaining';
+  document.getElementById('goal-input').value = goal;
+}
+
+function setMonthlyGoal(val) {
+  const n = parseInt(val);
+  if (!isNaN(n) && n > 0) {
+    monthlyGoal = n;
+    localStorage.setItem('coldLockClub_monthlyGoal', n);
+    drawMonthlyGoal();
+  }
 }
 
 // ── CHARTS ────────────────────────────────────────────────
-Chart.defaults.color = "#4a6080";
-Chart.defaults.borderColor = "#1c2d4a";
-Chart.defaults.font.family = "-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif";
-Chart.defaults.font.size = 11;
+Chart.defaults.color = "#4A6080";
+Chart.defaults.borderColor = "rgba(255,255,255,0.07)";
+Chart.defaults.font.family = "'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif";
+Chart.defaults.font.size = 13;
 
 let cBal, cWL, cDaily, cBook;
 
@@ -718,7 +1101,7 @@ function getDailyData(fb) {
 }
 function getBalData(fb) {
   const sb=startBal(fb);
-  return {labels:['Start',...fb.map((_,i)=>`#${i+1}`)],data:[sb,...fb.map(b=>b.balance)],colors:[...fb.map(b=>b.result==='W'?'rgba(0,229,180,.8)':'rgba(255,61,90,.8)')]};
+  return {labels:['Start',...fb.map((_,i)=>`#${i+1}`)],data:[sb,...fb.map(b=>b.balance)],colors:[...fb.map(b=>b.result==='W'?'rgba(16,217,160,.8)':'rgba(255,77,94,.8)')]};
 }
 function getBookData(fb) {
   const m={};fb.forEach(b=>{m[b.book]=(m[b.book]||0)+b.profit;});
@@ -728,46 +1111,46 @@ function getBookData(fb) {
 const D=getDailyData(bets), B=getBalData(bets), BK=getBookData(bets);
 
 cDaily = new Chart(document.getElementById('cDaily'),{type:'bar',
-  data:{labels:D.labels,datasets:[{data:D.data,backgroundColor:D.data.map(v=>v>=0?'rgba(0,229,180,.75)':'rgba(255,61,90,.75)'),borderColor:D.data.map(v=>v>=0?'#00e5b4':'#ff3d5a'),borderWidth:1,borderRadius:4}]},
-  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+fmts(c.raw)}}},scales:{x:{grid:{display:false},ticks:{color:'#4a6080'}},y:{grid:{color:'#1c2d4a'},ticks:{callback:v=>(v>=0?'+':'')+'₱'+v.toLocaleString(),color:'#4a6080'}}}}
+  data:{labels:D.labels,datasets:[{data:D.data,backgroundColor:D.data.map(v=>v>=0?'rgba(16,217,160,.75)':'rgba(255,77,94,.75)'),borderColor:D.data.map(v=>v>=0?'#10D9A0':'#FF4D5E'),borderWidth:1,borderRadius:4}]},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+fmts(c.raw)}}},scales:{x:{grid:{display:false},ticks:{color:'#4A6080'}},y:{grid:{color:'rgba(255,255,255,0.07)'},ticks:{callback:v=>(v>=0?'+':'')+'₱'+v.toLocaleString(),color:'#4A6080'}}}}
 });
 
 cBal = new Chart(document.getElementById('cBal'),{type:'line',
-  data:{labels:B.labels,datasets:[{data:B.data,borderColor:'#00e5b4',backgroundColor:'rgba(0,229,180,.06)',pointBackgroundColor:['#58a6ff',...B.colors],pointRadius:4,pointHoverRadius:6,borderWidth:2,fill:true,tension:.35}]},
-  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' ₱'+c.raw.toLocaleString()}}},scales:{x:{grid:{display:false},ticks:{maxTicksLimit:12,color:'#4a6080'}},y:{grid:{color:'#1c2d4a'},ticks:{callback:v=>'₱'+(v/1000)+'k',color:'#4a6080'}}}}
+  data:{labels:B.labels,datasets:[{data:B.data,borderColor:'#10D9A0',backgroundColor:'rgba(16,217,160,.06)',pointBackgroundColor:['#58a6ff',...B.colors],pointRadius:4,pointHoverRadius:6,borderWidth:2,fill:true,tension:.35}]},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' ₱'+c.raw.toLocaleString()}}},scales:{x:{grid:{display:false},ticks:{maxTicksLimit:12,color:'#4A6080'}},y:{grid:{color:'rgba(255,255,255,0.07)'},ticks:{callback:v=>'₱'+(v/1000)+'k',color:'#4A6080'}}}}
 });
 
 const ww=18,ll=11;
 cWL = new Chart(document.getElementById('cWL'),{type:'doughnut',
-  data:{labels:[`Wins (${ww})`,`Losses (${ll})`],datasets:[{data:[ww,ll],backgroundColor:['rgba(0,229,180,.25)','rgba(255,61,90,.25)'],borderColor:['#00e5b4','#ff3d5a'],borderWidth:2,hoverOffset:6}]},
-  options:{responsive:true,maintainAspectRatio:false,cutout:'60%',plugins:{legend:{position:'bottom',labels:{padding:12,usePointStyle:true,color:'#7a9ab8'}},tooltip:{callbacks:{label:c=>` ${c.label}: ${(c.raw/(c.dataset.data[0]+c.dataset.data[1])*100).toFixed(1)}%`}}}}
+  data:{labels:[`Wins (${ww})`,`Losses (${ll})`],datasets:[{data:[ww,ll],backgroundColor:['rgba(45,212,167,0.85)','rgba(240,85,109,0.85)'],borderColor:['#2dd4a7','#f0556d'],borderWidth:2,hoverOffset:6}]},
+  options:{responsive:true,maintainAspectRatio:false,cutout:'60%',plugins:{legend:{position:'bottom',labels:{padding:12,usePointStyle:true,color:'#8a99a8'}},tooltip:{callbacks:{label:c=>` ${c.label}: ${(c.raw/(c.dataset.data[0]+c.dataset.data[1])*100).toFixed(1)}%`}}}}
 });
 
 cBook = new Chart(document.getElementById('cBook'),{type:'bar',
-  data:{labels:BK.map(b=>b.n),datasets:[{data:BK.map(b=>b.p),backgroundColor:BK.map(b=>b.p>=0?'rgba(0,229,180,.65)':'rgba(255,61,90,.65)'),borderColor:BK.map(b=>b.p>=0?'#00e5b4':'#ff3d5a'),borderWidth:1,borderRadius:4}]},
-  options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+fmts(c.raw)}}},scales:{x:{grid:{color:'#1c2d4a'},ticks:{callback:v=>'₱'+(v/1000)+'k',color:'#4a6080'}},y:{grid:{display:false},ticks:{color:'#7a9ab8'}}}}
+  data:{labels:BK.map(b=>b.n),datasets:[{data:BK.map(b=>b.p),backgroundColor:BK.map(b=>b.p>=0?'rgba(45,212,167,0.85)':'rgba(240,85,109,0.85)'),borderColor:BK.map(b=>b.p>=0?'#2dd4a7':'#f0556d'),borderWidth:1,borderRadius:4}]},
+  options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+fmts(c.raw)}}},scales:{x:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{callback:v=>'₱'+(v/1000)+'k',color:'#8a99a8'}},y:{grid:{display:false},ticks:{color:'#8a99a8'}}}}
 });
 
 function drawCharts(fb) {
   const dd=getDailyData(fb);
   cDaily.data.labels=dd.labels; cDaily.data.datasets[0].data=dd.data;
-  cDaily.data.datasets[0].backgroundColor=dd.data.map(v=>v>=0?'rgba(0,229,180,.75)':'rgba(255,61,90,.75)');
-  cDaily.data.datasets[0].borderColor=dd.data.map(v=>v>=0?'#00e5b4':'#ff3d5a'); cDaily.update();
+  cDaily.data.datasets[0].backgroundColor=dd.data.map(v=>v>=0?'rgba(16,217,160,.75)':'rgba(255,77,94,.75)');
+  cDaily.data.datasets[0].borderColor=dd.data.map(v=>v>=0?'#10D9A0':'#FF4D5E'); cDaily.update();
 
   const bd=getBalData(fb);
   cBal.data.labels=bd.labels; cBal.data.datasets[0].data=bd.data;
   cBal.data.datasets[0].pointBackgroundColor=['#58a6ff',...bd.colors]; cBal.update();
 
   const w=fb.filter(b=>b.result==='W').length,l=fb.length-w;
-  cWL.data.labels=[`Wins (${w})`,`Losses (${l})`]; cWL.data.datasets[0].data=[w,l]; cWL.update();
+  cWL.data.labels=[`Wins (${w})`,`Losses (${l})`]; cWL.data.datasets[0].data=[w,l]; cWL.data.datasets[0].backgroundColor=['rgba(45,212,167,0.85)','rgba(240,85,109,0.85)']; cWL.data.datasets[0].borderColor=['#2dd4a7','#f0556d']; cWL.update();
 
   const bk=getBookData(fb);
   cBook.data.labels=bk.map(b=>b.n); cBook.data.datasets[0].data=bk.map(b=>b.p);
-  cBook.data.datasets[0].backgroundColor=bk.map(b=>b.p>=0?'rgba(0,229,180,.65)':'rgba(255,61,90,.65)');
-  cBook.data.datasets[0].borderColor=bk.map(b=>b.p>=0?'#00e5b4':'#ff3d5a'); cBook.update();
+  cBook.data.datasets[0].backgroundColor=bk.map(b=>b.p>=0?'rgba(45,212,167,0.85)':'rgba(240,85,109,0.85)');
+  cBook.data.datasets[0].borderColor=bk.map(b=>b.p>=0?'#2dd4a7':'#f0556d'); cBook.update();
 }
 
-// ── BETS SECTION MAXIMIZE ────────────────────────────────
+// ── BETS SECTION MAXIMIZE ─────────────────────────────────
 function toggleBetsSection() {
   const section = document.getElementById('bets-section');
   const btn     = document.getElementById('bs-max-btn');
@@ -851,6 +1234,119 @@ function importBets(e) {
   };
   reader.readAsText(file);
   e.target.value = '';
+}
+
+// ── FILTER TOGGLE (always overlay) ───────────────────────
+function toggleFilters() {
+  const sb = document.getElementById('sidebar');
+  const backdrop = document.getElementById('sb-backdrop');
+  const open = sb.classList.toggle('sb-open');
+  backdrop.classList.toggle('open', open);
+}
+
+// ── STATS MODAL ───────────────────────────────────────────
+let _lastFb = [];
+
+function openStats() {
+  drawStatsModal(_lastFb);
+  document.getElementById('stats-overlay').classList.add('open');
+}
+function closeStats() {
+  document.getElementById('stats-overlay').classList.remove('open');
+}
+document.getElementById('stats-overlay').addEventListener('click', e => {
+  if (e.target === document.getElementById('stats-overlay')) closeStats();
+});
+
+function calcDrawdown(fb) {
+  if (!fb.length) return 0;
+  let peak = INIT, maxDD = 0;
+  for (const b of fb) {
+    if (b.balance > peak) peak = b.balance;
+    const dd = peak - b.balance;
+    if (dd > maxDD) maxDD = dd;
+  }
+  return maxDD;
+}
+
+function calcMaxStreaks(fb) {
+  let maxW = 0, maxL = 0, curW = 0, curL = 0;
+  for (const b of fb) {
+    if (b.result === 'W') { curW++; curL = 0; maxW = Math.max(maxW, curW); }
+    else { curL++; curW = 0; maxL = Math.max(maxL, curL); }
+  }
+  return { maxW, maxL };
+}
+
+function drawStatsModal(fb) {
+  if (!fb.length) {
+    document.getElementById('sp-overview').innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:20px">No bets to display.</td></tr>`;
+    document.getElementById('sp-books').innerHTML = '';
+    return;
+  }
+
+  const pnl     = fb.reduce((s,b)=>s+b.profit,0);
+  const wag     = fb.reduce((s,b)=>s+b.wager,0);
+  const w       = fb.filter(b=>b.result==='W').length;
+  const l       = fb.length - w;
+  const end     = fb[fb.length-1].balance;
+  const sb      = INIT;
+  const roi     = wag > 0 ? pnl/wag*100 : 0;
+  const wr      = fb.length ? w/fb.length*100 : 0;
+  const pct     = sb > 0 ? (end-sb)/sb*100 : 0;
+  const units   = +fb.reduce((s,b)=>s+(b.result==='W'?(b.odd-1):-1),0).toFixed(2);
+  const avgOdds = +(fb.reduce((s,b)=>s+b.odd,0)/fb.length).toFixed(3);
+  const wBets   = fb.filter(b=>b.result==='W');
+  const maxOddsWon   = wBets.length ? Math.max(...wBets.map(b=>b.odd)) : 0;
+  const biggestProfit= Math.max(...fb.map(b=>b.profit));
+  const biggestLoss  = Math.min(...fb.map(b=>b.profit));
+  const avgStake     = Math.round(wag / fb.length);
+  const avgProfitBet = Math.round(pnl / fb.length);
+  const drawdown     = calcDrawdown(fb);
+  const { maxW, maxL } = calcMaxStreaks(fb);
+
+  const pos  = v => `<span class="pos">${v}</span>`;
+  const neg  = v => `<span class="neg">${v}</span>`;
+  const col  = (v, isPos) => isPos ? pos(v) : neg(v);
+
+  const rows = [
+    ['Bets',            fb.length,                                'Profits',      col(fmts(pnl), pnl>=0)],
+    ['ROI',             col((roi>=0?'+':'')+roi.toFixed(2)+'%', roi>=0),         'Progression',  col((pct>=0?'+':'')+pct.toFixed(2)+'%', pct>=0)],
+    ['Success %',       col(wr.toFixed(2)+'%', wr>=50),          'Drawdown',     neg('−₱'+drawdown.toLocaleString())],
+    ['Starting capital','₱'+sb.toLocaleString(),                  'Current capital','₱'+end.toLocaleString()],
+    ['Winning bets',    pos(w),                                   'Losing bets',  neg(l)],
+    ['Played stakes',   '₱'+wag.toLocaleString(),                 'Average stake','₱'+avgStake.toLocaleString()],
+    ['Average odds',    col(avgOdds.toFixed(3), true),            'Max odds won', col(maxOddsWon.toFixed(3), true)],
+    ['Biggest profit',  col(fmts(biggestProfit), biggestProfit>=0),'Biggest loss', neg(fmts(biggestLoss))],
+    ['Max win streak',  pos(maxW),                                'Max loss streak', neg(-maxL)],
+    ['Unit gain',       col((units>=0?'+':'')+units+'u', units>=0),'Avg profit/bet', col(fmts(avgProfitBet), avgProfitBet>=0)],
+  ];
+
+  document.getElementById('sp-overview').innerHTML = rows.map(([k1,v1,k2,v2])=>
+    `<tr><td>${k1}</td><td>${v1}</td><td>${k2}</td><td>${v2}</td></tr>`
+  ).join('');
+
+  const bookMap = {};
+  fb.forEach(b => {
+    if (!bookMap[b.book]) bookMap[b.book] = { pnl:0, wag:0, w:0, l:0 };
+    bookMap[b.book].pnl += b.profit;
+    bookMap[b.book].wag += b.wager;
+    b.result==='W' ? bookMap[b.book].w++ : bookMap[b.book].l++;
+  });
+  const books = Object.entries(bookMap)
+    .map(([name,v])=>({name,...v, roi: v.wag>0?v.pnl/v.wag*100:0}))
+    .sort((a,b)=>b.pnl-a.pnl);
+
+  document.getElementById('sp-books').innerHTML = books.map(bk => {
+    const roiCls = bk.roi>=0?'pos':'neg';
+    const profitCls = bk.pnl>=0?'pos':'neg';
+    return `<div class="sp-book-row">
+      <span class="sp-book-name">${bk.name}</span>
+      <span class="sp-book-profit ${profitCls}">${fmts(bk.pnl)}</span>
+      <span class="sp-book-meta">${bk.w}W/${bk.l}L</span>
+      <span class="sp-book-roi ${roiCls}">${bk.roi>=0?'+':''}${bk.roi.toFixed(1)}% ROI</span>
+    </div>`;
+  }).join('');
 }
 
 // ── INIT ──────────────────────────────────────────────────
